@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clip Spell</title>
-<meta name="description" content="A mobile vocabulary app with ten new common English words each day, never repeated, plus your own words where each has a short video clip showing it used in context. In Spell mode you watch the clip and tap the correctly spelled word among look-alike misspellings; in Flashcards mode you flip cards for the same words. A Words tab lets you add words, meanings, example sentences and your own video clips. Bold red and white, like a cinema ticket.">
+<meta name="description" content="A mobile vocabulary app with ten new common English words each day, never repeated, plus your own words where each has a short video clip showing it used in context. In Spell mode you watch the clip and tap the correctly spelled word among look-alike misspellings; in Flashcards mode you flip cards to see each word's Vietnamese meaning. A Words tab lets you add words, meanings, example sentences and your own video clips. Bold red and white, like a cinema ticket.">
 <meta name="theme-color" content="#e23b26">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,6 +85,7 @@ main{padding:16px 0 40px}
 #dlist .pos{font-size:13px;color:var(--redd);font-style:italic}
 #dlist .ok{margin-left:auto;font-size:12px;font-weight:700;background:var(--ok);color:#fff;border-radius:99px;padding:2px 8px}
 #dlist p{margin:0;font-size:15px}
+#dlist p.vi{font-weight:700;font-size:17px}
 #dlist q{color:var(--mute);font-size:14px;font-style:italic}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--line);border-radius:12px;padding:4px;gap:4px}
 .seg button{border:0;border-radius:9px;background:none;font-weight:700;font-size:15px;min-height:38px}
@@ -118,6 +119,9 @@ main{padding:16px 0 40px}
 .back{background:var(--card);transform:rotateY(180deg);align-content:center;overflow:auto}
 .back h3{margin:0;font:900 26px/1.05 Rubik,sans-serif;color:var(--redd)}
 .back p{margin:0;font-size:17px}
+.back .vi{font:700 22px/1.25 Rubik,sans-serif}
+.back .vi:empty{display:none}
+.back .en{font-size:14px;color:var(--mute)}
 .back q{font-style:italic;color:var(--mute)}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .row button{border-radius:14px;font-weight:700;font-size:17px;padding:12px}
@@ -133,7 +137,7 @@ main{padding:16px 0 40px}
   <div class="bar"><i id="cbar"></i></div>
   <div class="deck"><button class="fc" id="fc" aria-label="Flip card">
     <div class="face front"><strong id="cw"></strong><em>Tap to flip</em></div>
-    <div class="face back"><h3 id="cw2"></h3><p id="cdef"></p><p><q id="cex"></q></p></div>
+    <div class="face back"><h3 id="cw2"></h3><p class="vi" id="cvi" lang="vi"></p><p class="en" id="cdef"></p><p><q id="cex"></q></p></div>
   </button></div>
   <button class="clipbtn" id="cclip">▶ Watch the clip</button>
   <div class="film hidden" id="cfilm"></div>
@@ -192,7 +196,8 @@ ul#list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
   <form id="form" autocomplete="off">
     <h2 id="ftitle">Add a word</h2>
     <label>Word (correct spelling)<input type="text" id="fword" required maxlength="40" autocapitalize="off" spellcheck="false"></label>
-    <label>Meaning<textarea id="fdef" maxlength="300"></textarea></label>
+    <label>Vietnamese meaning (nghĩa tiếng Việt)<input type="text" id="fvi" lang="vi" maxlength="200"></label>
+    <label>English meaning<textarea id="fdef" maxlength="300"></textarea></label>
     <label>Example sentence<input type="text" id="fex" maxlength="200"></label>
     <div class="frow"><button type="submit" id="fsave">Save word</button><button type="button" id="fcancel" class="hidden">Cancel</button></div>
     <p id="fmsg"></p>
@@ -213,7 +218,7 @@ let words=S.words||[],prog=S.prog||{},stats=S.stats||{right:0,wrong:0,streak:0,b
 let order=[],qi=0,cards=[],ci=0,known=0,editing=null,deck='today',dict=null,todayWords=[];
 const pool=()=>deck==='today'?todayWords:words;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const entry=i=>({id:'d'+i,word:dict[i][0],pos:dict[i][1],def:dict[i][2],ex:dict[i][3]});
+const entry=i=>({id:'d'+i,word:dict[i][0],pos:dict[i][1],def:dict[i][2],ex:dict[i][3],vi:dict[i][4]||''});
 const P=id=>prog[id]||(prog[id]={right:0,wrong:0,card:0,last:0});
 const mastered=p=>!!p&&((p.right>=3&&p.right>p.wrong)||(p.card===1&&p.right>=1));
 function save(){try{localStorage.setItem(KEY,JSON.stringify({words,prog,stats,daily}))}catch{}}
@@ -281,7 +286,7 @@ function showQ(){
       const p=P(w.id);p.last=Date.now();
       if(!miss){p.right++;stats.right++;stats.streak++;stats.best=Math.max(stats.best,stats.streak)}
       save();
-      $('qres').innerHTML=`<b>${miss?'Got there!':'Correct!'}</b> <b>${esc(w.word)}</b>${w.def?`<p>${esc(w.def)}</p>`:''}`;
+      $('qres').innerHTML=`<b>${miss?'Got there!':'Correct!'}</b> <b>${esc(w.word)}</b>${w.vi?`<p lang="vi"><b>${esc(w.vi)}</b></p>`:''}${w.def?`<p>${esc(w.def)}</p>`:''}`;
       $('qres').classList.remove('hidden');$('qnext').classList.remove('hidden');score();
     }else{
       b.classList.add('no');
@@ -321,7 +326,7 @@ function showCard(){
   if(ci>=cards.length){$('cdone').textContent=`Round done: ${known} of ${cards.length} known. Starting a new round.`;cards=shuffle(pool());ci=0;known=0}
   const w=cards[ci];
   $('cw').textContent=w.word;$('cw2').textContent=w.word;
-  $('cdef').textContent=w.def||'No meaning added yet.';$('cex').textContent=w.ex||'';
+  $('cvi').textContent=w.vi||'';$('cdef').textContent=w.def||(w.vi?'':'No meaning added yet.');$('cex').textContent=w.ex||'';
   $('cpos').textContent=`${ci+1} / ${cards.length}`;$('cbar').style.width=(ci/cards.length*100)+'%';
 }
 $('fc').onclick=()=>$('fc').classList.toggle('flip');
@@ -334,7 +339,7 @@ function renderToday(){
   if(!dict||!daily){$('dsub').textContent='Loading today\'s words…';$('dlist').innerHTML='';return}
   const n=Math.floor(daily.from/10)+1;
   $('dsub').textContent=daily.from>=dict.length?'You have learned every word in the list!':`Day ${n} · words ${daily.from+1}–${Math.min(daily.from+10,dict.length)} of ${dict.length}`;
-  $('dlist').innerHTML=todayWords.map((w,i)=>`<li><div class="h"><span class="n">${i+1}</span><b>${esc(w.word)}</b><span class="pos">${esc(w.pos)}</span>${mastered(prog[w.id])?'<span class="ok">mastered</span>':''}</div><p>${esc(w.def)}</p>${w.ex?`<q>${esc(w.ex)}</q>`:''}</li>`).join('');
+  $('dlist').innerHTML=todayWords.map((w,i)=>`<li><div class="h"><span class="n">${i+1}</span><b>${esc(w.word)}</b><span class="pos">${esc(w.pos)}</span>${mastered(prog[w.id])?'<span class="ok">mastered</span>':''}</div>${w.vi?`<p class="vi" lang="vi">${esc(w.vi)}</p>`:''}<p>${esc(w.def)}</p>${w.ex?`<q>${esc(w.ex)}</q>`:''}</li>`).join('');
 }
 function segs(){
   document.querySelectorAll('[data-seg]').forEach(s=>{
@@ -362,7 +367,7 @@ function renderList(){
 }
 function edit(id){
   const w=words.find(x=>x.id===id);if(!w)return;editing=w;
-  $('ftitle').textContent='Edit “'+w.word+'”';$('fword').value=w.word;$('fdef').value=w.def||'';$('fex').value=w.ex||'';
+  $('ftitle').textContent='Edit “'+w.word+'”';$('fword').value=w.word;$('fdef').value=w.def||'';$('fvi').value=w.vi||'';$('fex').value=w.ex||'';
   $('fcancel').classList.remove('hidden');$('fmsg').textContent='';
   $('form').scrollIntoView({behavior:'smooth'});
 }
@@ -375,7 +380,7 @@ function del(id,b){
 $('form').onsubmit=e=>{
   e.preventDefault();
   const word=$('fword').value.trim();if(!word)return;
-  const rec={id:editing?.id||('w'+Date.now().toString(36)),word,def:$('fdef').value.trim(),ex:$('fex').value.trim(),created:editing?.created||Date.now()};
+  const rec={id:editing?.id||('w'+Date.now().toString(36)),word,def:$('fdef').value.trim(),vi:$('fvi').value.trim(),ex:$('fex').value.trim(),created:editing?.created||Date.now()};
   words=editing?words.map(w=>w.id===rec.id?rec:w):[...words,rec];
   save();$('fmsg').textContent=`Saved “${word}”.`;resetForm();renderList();order=[];
 };
