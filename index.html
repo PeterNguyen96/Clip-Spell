@@ -357,7 +357,7 @@ function ensureDaily(){
   renderToday();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&daily&&daily.date!==today())ensureDaily()});
-fetch('daily.json').then(r=>r.json()).then(d=>{dict=d;ensureDaily()}).catch(()=>{$('dsub').textContent='Could not load today\'s words.'});
+fetch('daily.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{dict=d;ensureDaily()}).catch(()=>{$('dsub').textContent='Could not load today\'s words.'});
 
 /* Words */
 function renderList(){
