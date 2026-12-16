@@ -217,7 +217,8 @@ let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 let words=S.words||[],prog=S.prog||{},stats=S.stats||{right:0,wrong:0,streak:0,best:0},daily=S.daily||null;
 let order=[],qi=0,cards=[],ci=0,known=0,editing=null,deck='today',dict=null,todayWords=[];
 const pool=()=>deck==='today'?todayWords:words;
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* New words start at midnight US Eastern time (handles EST/EDT), wherever the learner is. */
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const entry=i=>({id:'d'+i,word:dict[i][0],pos:dict[i][1],def:dict[i][2],ex:dict[i][3],vi:dict[i][4]||''});
 const P=id=>prog[id]||(prog[id]={right:0,wrong:0,card:0,last:0});
 const mastered=p=>!!p&&((p.right>=3&&p.right>p.wrong)||(p.card===1&&p.right>=1));
@@ -356,7 +357,9 @@ function ensureDaily(){
   todayWords=[];for(let i=daily.from;i<Math.min(daily.from+10,dict.length);i++)todayWords.push(entry(i));
   renderToday();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&daily&&daily.date!==today())ensureDaily()});
+const checkDay=()=>{if(daily&&daily.date!==today())ensureDaily()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay()});
+setInterval(checkDay,60000);
 fetch('daily.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{dict=d;ensureDaily()}).catch(()=>{$('dsub').textContent='Could not load today\'s words.'});
 
 /* Words */
