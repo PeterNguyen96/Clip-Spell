@@ -47,11 +47,6 @@ nav button[aria-selected=true]{color:#fff;box-shadow:inset 0 -4px 0 #fff}
 main{padding:16px 0 40px}
 .screen{display:grid;gap:14px}
 .film{position:relative;min-height:220px;background:#fff;border-radius:14px;overflow:hidden;border:4px solid var(--ink)}
-.film .ygbox{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000}
-.film .ygbox>div,.film .ygbox iframe{position:absolute!important;top:0;left:0;width:100%!important;border:0}
-.yctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;background:#1b0e0a}
-.yctl button{border:0;border-radius:10px;background:#3a2018;color:#fbeee6;font-weight:700;font-size:14px;min-height:40px}
-.yctl button.on{background:var(--sun);color:#1b0f0c}
 .film .none{margin:0;padding:10px 14px;background:#1b0e0a;color:#fbeee6;font-size:14px}.film .none a{color:var(--sun)}
 .film video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .film .empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:8px;padding:16px;color:#fbeee6;background:repeating-linear-gradient(90deg,#2a1510 0 28px,#1b0e0a 28px 56px)}
@@ -245,11 +240,8 @@ function film(el,w,cap){
   if(!ygReady){el.innerHTML=`<div class="empty"><b>Loading clip…</b>${ygLink(w.word)}</div>`;pending[el.id]=[el,w,cap];return}
   let g=widgets[el.id];
   if(!g){
-    el.innerHTML=`<div class="ygbox"><div id="${el.id}-yg"></div></div><div class="yctl"><button data-a="play">▶ Play</button><button data-a="replay">↺ Replay</button><button data-a="next">Next clip</button><button data-a="slow">Slower</button></div><p class="none hidden"></p>`;
-    el.querySelector('.yctl').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;try{
-      if(a==='play')g.play();if(a==='replay')g.replay();if(a==='next')g.next();
-      if(a==='slow'){const b=e.target.closest('button'),on=!b.classList.contains('on');b.classList.toggle('on',on);g.setSpeed(on?0.75:1)}}catch{}};
-    g=widgets[el.id]=new YG.Widget(el.id+'-yg',{width:el.clientWidth||340,components:0,restrictionMode:1,autoStart:0,
+    el.innerHTML=`<div id="${el.id}-yg"></div><p class="none hidden"></p>`;
+    g=widgets[el.id]=new YG.Widget(el.id+'-yg',{width:el.clientWidth||340,components:80,restrictionMode:1,autoStart:0,
       events:{onFetchDone:e=>{const n=el.querySelector('.none');const none=!e||!e.totalResult;n.classList.toggle('hidden',!none);if(none)n.innerHTML='No clip found for this word. '+ygLink(g.word)},
               onError:()=>{const n=el.querySelector('.none');n.classList.remove('hidden');n.innerHTML='Clip could not load. '+ygLink(g.word)}}});
   }
